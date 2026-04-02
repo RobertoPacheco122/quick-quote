@@ -1,20 +1,35 @@
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import {
+  createNativeStackNavigator,
+  NativeStackScreenProps,
+} from "@react-navigation/native-stack";
 
 import { Home } from "@/screens/home";
 import { Quote } from "@/screens/quote";
 
-const Stack = createNativeStackNavigator();
+export type StackRoutesList = {
+  home: undefined;
+  quote:
+    | undefined
+    | {
+        id: string;
+      };
+};
+
+export type StackRoutesProps<T extends keyof StackRoutesList> =
+  NativeStackScreenProps<StackRoutesList, T>;
+
+const Stack = createNativeStackNavigator<StackRoutesList>();
 
 export const StackRoutes = () => {
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName="home"
       screenOptions={{
         headerShown: false,
       }}
     >
-      <Stack.Screen name="Home" component={Home} />
-      <Stack.Screen name="Quote" component={Quote} />
+      <Stack.Screen name="home" component={Home} />
+      <Stack.Screen name="quote" component={Quote} />
     </Stack.Navigator>
   );
 };
