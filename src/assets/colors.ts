@@ -1,6 +1,7 @@
 export const APPLICATION_COLORS = {
   purpleBase: "#6A46EB",
   purpleLight: "#DFDAF2",
+
   gray100: "#FAFAFA",
   gray200: "#F0F0F0",
   gray300: "#E6E5E5",
@@ -8,4 +9,16 @@ export const APPLICATION_COLORS = {
   gray500: "#676767",
   gray600: "#4A4A4A",
   gray700: "#0F0F0F",
+
+  dangerLight: "#FFD6D6",
+  dangerBase: "#DB4D4D",
+  dangerDark: "#9E4949",
+
+  successLight: "#BFF7BE",
+  successBase: "#4BB84A",
+  successDark: "#30752F",
+
+  infoLight: "#CEEFFF",
+  infoBase: "#2AA1D9",
+  infoDark: "#1D7096",
 } as const;

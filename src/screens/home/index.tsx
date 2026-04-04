@@ -1,27 +1,49 @@
 import React from "react";
-import { View } from "react-native";
-import { Plus } from "lucide-react-native";
+import { Pressable, View } from "react-native";
+import { Check, Plus, Settings2, X } from "lucide-react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button } from "@/components/button";
+import { Button } from "@/components/ui/button";
 import { Container } from "@/components/container";
-import { Typography } from "@/components/typography";
+import { Typography } from "@/components/ui/typography";
 import { APPLICATION_COLORS } from "@/assets/colors";
 import { StackRoutesProps } from "@/routes/stack-routes";
+import { TextInput } from "@/components/ui/text-input";
+import {
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+  BottomSheetModal,
+  BottomSheetView,
+} from "@gorhom/bottom-sheet";
+import { Quote, QuoteStatus } from "@/types/quote";
+import { Checkbox } from "@/components/ui/checkbox";
+import { QuoteStatusBadge } from "@/components/quote-status-badge";
+import { RadioGroup } from "@/components/ui/radio-group";
 
-type QuoteType = "draft" | "sent" | "approved" | "rejected";
-
-interface Quote {
-  id: string;
-  title: string;
-  client: string;
-  type: QuoteType;
-  createdAt: Date;
-  valueInCents: number;
+interface Filters {
+  status: QuoteStatus[];
+  titleOrClient: string;
+  orderBy: "moreRecent" | "lessRecent" | "mostExpensive" | "lessExpensive";
 }
 
+const DEFAULT_FILTERS: Filters = {
+  status: [],
+  titleOrClient: "",
+  orderBy: "moreRecent",
+};
+
 export const Home = ({ navigation }: StackRoutesProps<"home">) => {
-  const [quotes, setQuotes] = React.useState<Quote[]>([]);
+  const [quotes, setQuotes] = React.useState<Quote[]>([
+    {
+      id: "1",
+      title: "Desenvolvimento de aplicativo de loja online",
+      client: "Soluções Tecnológicas Beta",
+      type: "approved",
+      valueInCents: 100000,
+      createdAt: new Date(),
+    },
+  ]);
+  const [filters, setFilters] = React.useState<Filters>(DEFAULT_FILTERS);
 
   const onAddNewQuote = React.useCallback(
     () => navigation.navigate("quote"),
@@ -29,15 +51,13 @@ export const Home = ({ navigation }: StackRoutesProps<"home">) => {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
-      <Container
-        style={{
-          borderBottomWidth: 2,
-          borderBottomColor: APPLICATION_COLORS.gray300,
-        }}
-      >
-        <Header onAddNewQuote={onAddNewQuote} quotes={quotes} />
-      </Container>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: "#fff" }}
+      edges={["top", "left", "right"]}
+    >
+      <Header onAddNewQuote={onAddNewQuote} quotes={quotes} />
+
+      <Filter onChangeFilters={setFilters} />
     </SafeAreaView>
   );
 };
@@ -53,34 +73,306 @@ const Header = ({ onAddNewQuote, quotes }: HeaderProps) => {
   ).length;
 
   return (
-    <View
+    <Container
       style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        gap: 16,
+        borderBottomWidth: 2,
+        borderBottomColor: APPLICATION_COLORS.gray100,
       }}
     >
-      <View>
-        <Typography size="lg" weight="bold" variant="purple">
-          Orçamentos
-        </Typography>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          gap: 16,
+        }}
+      >
+        <View>
+          <Typography size="lg" weight="bold" variant="purple">
+            Orçamentos
+          </Typography>
 
-        <Typography size="sm">
-          Você tem {draftQuotesCount} item(s) em rascunho
-        </Typography>
+          <Typography size="sm" variant="mutedForeground">
+            Você tem {draftQuotesCount} item(s) em rascunho
+          </Typography>
+        </View>
+
+        <Button
+          variant="primary"
+          style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+          onPress={onAddNewQuote}
+        >
+          <Plus color="#fff" size={20} />
+
+          <Typography size="sm" variant="white" weight="bold">
+            Novo
+          </Typography>
+        </Button>
+      </View>
+    </Container>
+  );
+};
+
+interface FilterProps {
+  onChangeFilters: (filters: Filters) => void;
+}
+
+const Filter = ({ onChangeFilters }: FilterProps) => {
+  const [internalFilters, setInternalFilters] =
+    React.useState<Filters>(DEFAULT_FILTERS);
+
+  const bottomSheetRef = React.useRef<BottomSheetModal>(null);
+
+  const renderBackdrop = React.useCallback(
+    (props: BottomSheetBackdropProps) => (
+      <BottomSheetBackdrop
+        {...props}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        opacity={0.5}
+      />
+    ),
+    [],
+  );
+
+  const onOpenFilters = React.useCallback(() => {
+    bottomSheetRef.current?.present();
+  }, []);
+
+  const onCloseFilters = React.useCallback(() => {
+    bottomSheetRef.current?.dismiss();
+  }, []);
+
+  const onChangeStatus = React.useCallback(
+    (status: QuoteStatus) => {
+      setInternalFilters((previousValues) => {
+        const newValues = { ...previousValues };
+
+        if (newValues.status.includes(status)) {
+          newValues.status = newValues.status.filter((item) => item !== status);
+
+          return newValues;
+        }
+
+        newValues.status = [...newValues.status, status];
+
+        return newValues;
+      });
+    },
+    [setInternalFilters],
+  );
+
+  const onChangeOrderBy = React.useCallback(
+    (orderBy: Filters["orderBy"]) => {
+      setInternalFilters((previousValues) => ({
+        ...previousValues,
+        orderBy,
+      }));
+    },
+    [setInternalFilters],
+  );
+
+  const onResetFilters = React.useCallback(() => {
+    setInternalFilters(DEFAULT_FILTERS);
+  }, [setInternalFilters]);
+
+  const onApplyFilters = React.useCallback(
+    (filters: Filters) => {
+      onChangeFilters(filters);
+      onCloseFilters();
+    },
+    [onChangeFilters, onCloseFilters],
+  );
+
+  return (
+    <Container>
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <TextInput placeholder="Título ou cliente" />
+
+        <Button
+          variant="secondary"
+          style={{ borderWidth: 1, borderColor: APPLICATION_COLORS.gray300 }}
+          onPress={onOpenFilters}
+        >
+          <Settings2 size={20} color={APPLICATION_COLORS.purpleBase} />
+        </Button>
       </View>
 
-      <Button
-        variant="primary"
-        style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-        onPress={onAddNewQuote}
+      <BottomSheetModal
+        ref={bottomSheetRef}
+        backdropComponent={renderBackdrop}
+        enablePanDownToClose
+        index={0}
+        handleIndicatorStyle={{
+          backgroundColor: APPLICATION_COLORS.gray300,
+          width: 40,
+        }}
       >
-        <Plus color="#fff" size={20} />
+        <BottomSheetView>
+          <View
+            style={{
+              paddingHorizontal: 20,
+              paddingVertical: 16,
+              borderBottomWidth: 1,
+              borderBottomColor: APPLICATION_COLORS.gray200,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <Typography size="sm" weight="bold" variant="foreground">
+              Filtrar e ordenar
+            </Typography>
 
-        <Typography size="sm" variant="white" weight="bold">
-          Novo
-        </Typography>
-      </Button>
-    </View>
+            <Pressable onPress={onCloseFilters}>
+              <X size={20} color={APPLICATION_COLORS.gray500} />
+            </Pressable>
+          </View>
+
+          <Container>
+            <Typography
+              size="xs"
+              variant="mutedForeground"
+              style={{ marginBottom: 16 }}
+            >
+              Status
+            </Typography>
+
+            <View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                  alignItems: "center",
+                  marginBottom: 12,
+                }}
+              >
+                <Checkbox
+                  value={internalFilters.status.includes("draft")}
+                  onChange={() => onChangeStatus("draft")}
+                />
+                <QuoteStatusBadge variant="draft" />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                  alignItems: "center",
+                  marginBottom: 12,
+                }}
+              >
+                <Checkbox
+                  value={internalFilters.status.includes("sent")}
+                  onChange={() => onChangeStatus("sent")}
+                />
+                <QuoteStatusBadge variant="sent" />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                  alignItems: "center",
+                  marginBottom: 12,
+                }}
+              >
+                <Checkbox
+                  value={internalFilters.status.includes("approved")}
+                  onChange={() => onChangeStatus("approved")}
+                />
+                <QuoteStatusBadge variant="approved" />
+              </View>
+
+              <View
+                style={{
+                  flexDirection: "row",
+                  gap: 8,
+                  alignItems: "center",
+                  marginBottom: 20,
+                }}
+              >
+                <Checkbox
+                  value={internalFilters.status.includes("rejected")}
+                  onChange={() => onChangeStatus("rejected")}
+                />
+                <QuoteStatusBadge variant="rejected" />
+              </View>
+            </View>
+
+            <Typography
+              size="xs"
+              variant="mutedForeground"
+              style={{ marginBottom: 16 }}
+            >
+              Ordenação
+            </Typography>
+
+            <View style={{ marginBottom: 20 }}>
+              <RadioGroup
+                value={internalFilters.orderBy}
+                onChange={(value) =>
+                  onChangeOrderBy(value as Filters["orderBy"])
+                }
+                options={[
+                  { label: "Mais recente", value: "moreRecent" },
+                  { label: "Mais antigo", value: "lessRecent" },
+                  { label: "Maior valor", value: "mostExpensive" },
+                  { label: "Menor valor", value: "lessExpensive" },
+                ]}
+              />
+            </View>
+
+            <View
+              style={{
+                borderTopWidth: 1,
+                borderTopColor: APPLICATION_COLORS.gray200,
+              }}
+            >
+              <View
+                style={{
+                  paddingVertical: 20,
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  gap: 12,
+                }}
+              >
+                <Button
+                  style={{
+                    flexDirection: "row",
+                    gap: 8,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 1,
+                    borderColor: APPLICATION_COLORS.gray300,
+                  }}
+                  onPress={onResetFilters}
+                  variant="secondary"
+                >
+                  <Typography weight="bold" variant="purple">
+                    Resetar filtros
+                  </Typography>
+                </Button>
+
+                <Button
+                  style={{
+                    flexDirection: "row",
+                    gap: 8,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  onPress={() => onApplyFilters(internalFilters)}
+                  variant="primary"
+                >
+                  <Check size={20} color="white" />
+                  <Typography weight="bold" variant="white">
+                    Aplicar
+                  </Typography>
+                </Button>
+              </View>
+            </View>
+          </Container>
+        </BottomSheetView>
+      </BottomSheetModal>
+    </Container>
   );
 };

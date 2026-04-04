@@ -1,12 +1,14 @@
 import React from "react";
 
 import { Routes } from "@/routes";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 import {
   useFonts,
   Lato_400Regular,
   Lato_700Bold,
 } from "@expo-google-fonts/lato";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -17,8 +19,12 @@ export default function App() {
   if (!fontsLoaded) return null;
 
   return (
-    <SafeAreaProvider>
-      <Routes />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <BottomSheetModalProvider>
+        <SafeAreaProvider>
+          <Routes />
+        </SafeAreaProvider>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   );
 }
