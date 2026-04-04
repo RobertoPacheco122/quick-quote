@@ -5,6 +5,12 @@
     "version": "1.0.0",
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "android": {
+      "package": "com.anonymous.quickquote"
+    },
+    "ios": {
+      "bundleIdentifier": "com.anonymous.quickquote"
+    }
   }
 }

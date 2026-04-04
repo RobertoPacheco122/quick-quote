@@ -1,4 +1,4 @@
-package com.quickquote
+package com.anonymous.quickquote
 
 import android.app.Application
 import android.content.res.Configuration
