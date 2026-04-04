@@ -61,15 +61,54 @@ export const Home = ({ navigation }: StackRoutesProps<"home">) => {
     [navigation],
   );
 
+  const filteredQuotes = React.useMemo(() => {
+    let result = quotes;
+
+    if (filters.status.length > 0)
+      result = quotes.filter((quote) => filters.status.includes(quote.type));
+
+    if (filters.titleOrClient)
+      result = quotes.filter(
+        (quote) =>
+          quote.title.includes(filters.titleOrClient) ||
+          quote.client.includes(filters.titleOrClient),
+      );
+
+    switch (filters.orderBy) {
+      case "moreRecent":
+        result = result.sort((a, b) => {
+          return b.createdAt.getTime() - a.createdAt.getTime();
+        });
+        break;
+      case "lessRecent":
+        result = result.sort((a, b) => {
+          return a.createdAt.getTime() - b.createdAt.getTime();
+        });
+        break;
+      case "mostExpensive":
+        result = result.sort((a, b) => {
+          return b.valueInCents - a.valueInCents;
+        });
+        break;
+      case "lessExpensive":
+        result = result.sort((a, b) => {
+          return a.valueInCents - b.valueInCents;
+        });
+        break;
+    }
+
+    return result;
+  }, [quotes, filters]);
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: "#fff" }}
       edges={["top", "left", "right", "bottom"]}
     >
       <Header onAddNewQuote={onAddNewQuote} quotes={quotes} />
-      <Filter onChangeFilters={setFilters} />
+      <Filter filters={filters} onChangeFilters={setFilters} />
 
-      <QuoteList quotes={quotes} onQuotePress={onQuotePress} />
+      <QuoteList quotes={filteredQuotes} onQuotePress={onQuotePress} />
     </SafeAreaView>
   );
 };
@@ -125,10 +164,11 @@ const Header = ({ onAddNewQuote, quotes }: HeaderProps) => {
 };
 
 interface FilterProps {
-  onChangeFilters: (filters: Filters) => void;
+  filters: Filters;
+  onChangeFilters: React.Dispatch<React.SetStateAction<Filters>>;
 }
 
-const Filter = ({ onChangeFilters }: FilterProps) => {
+const Filter = ({ filters, onChangeFilters }: FilterProps) => {
   const [internalFilters, setInternalFilters] =
     React.useState<Filters>(DEFAULT_FILTERS);
 
@@ -153,6 +193,16 @@ const Filter = ({ onChangeFilters }: FilterProps) => {
   const onCloseFilters = React.useCallback(() => {
     bottomSheetRef.current?.dismiss();
   }, []);
+
+  const onChangeTitle = React.useCallback(
+    (title: string) => {
+      onChangeFilters((previousValues) => ({
+        ...previousValues,
+        titleOrClient: title,
+      }));
+    },
+    [onChangeFilters],
+  );
 
   const onChangeStatus = React.useCallback(
     (status: QuoteStatus) => {
@@ -198,7 +248,11 @@ const Filter = ({ onChangeFilters }: FilterProps) => {
   return (
     <Container>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <TextInput placeholder="Título ou cliente" />
+        <TextInput
+          value={filters.titleOrClient}
+          onChangeText={(value) => onChangeTitle(value)}
+          placeholder="Título ou cliente"
+        />
 
         <Button
           variant="secondary"
@@ -372,7 +426,12 @@ const Filter = ({ onChangeFilters }: FilterProps) => {
                     alignItems: "center",
                     justifyContent: "center",
                   }}
-                  onPress={() => onApplyFilters(internalFilters)}
+                  onPress={() =>
+                    onApplyFilters({
+                      ...internalFilters,
+                      titleOrClient: filters.titleOrClient,
+                    })
+                  }
                   variant="primary"
                 >
                   <Check size={20} color="white" />
