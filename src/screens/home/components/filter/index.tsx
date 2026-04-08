@@ -1,6 +1,6 @@
 import React from "react";
-import { Pressable, View } from "react-native";
-import { Check, Settings2, X } from "lucide-react-native";
+import { Pressable, TextInput, View } from "react-native";
+import { Check, Search, Settings2, X } from "lucide-react-native";
 
 import {
   BottomSheetBackdrop,
@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/container";
 import { Checkbox } from "@/components/ui/checkbox";
 import { APPLICATION_COLORS } from "@/assets/colors";
-import { TextInput } from "@/components/ui/text-input";
 import { Typography } from "@/components/ui/typography";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { QuoteStatusBadge } from "@/components/quote-status-badge";
@@ -55,11 +54,36 @@ export const Filter = ({ filters, onChangeFilters }: FilterProps) => {
   return (
     <Container>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <TextInput
-          value={filters.titleOrClient}
-          onChangeText={(value) => onChangeTitle(value)}
-          placeholder="Título ou cliente"
-        />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: APPLICATION_COLORS.gray100,
+            borderWidth: 1,
+            borderColor: APPLICATION_COLORS.gray300,
+            borderRadius: 30,
+            paddingHorizontal: 16,
+            height: 48,
+            flex: 1,
+          }}
+        >
+          <Search
+            size={18}
+            color={APPLICATION_COLORS.gray500}
+            style={{ marginRight: 8 }}
+          />
+
+          <TextInput
+            placeholderTextColor={APPLICATION_COLORS.gray500}
+            placeholder="Título ou cliente"
+            style={{
+              flex: 1,
+              height: "100%",
+            }}
+            value={filters.titleOrClient}
+            onChangeText={onChangeTitle}
+          />
+        </View>
 
         <Button
           variant="secondary"

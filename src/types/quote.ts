@@ -4,7 +4,14 @@ export interface Quote {
   client: string;
   type: QuoteStatus;
   createdAt: Date;
-  valueInCents: number;
+  discountInPercent: number;
+  services: {
+    id: string;
+    title: string;
+    description: string;
+    unityValueInCents: number;
+    quantity: number;
+  }[];
 }
 
 export type QuoteStatus = "draft" | "sent" | "approved" | "rejected";

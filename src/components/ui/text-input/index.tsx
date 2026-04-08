@@ -1,17 +1,16 @@
-import { APPLICATION_COLORS } from "@/assets/colors";
-import { Search } from "lucide-react-native";
 import React from "react";
 import {
   TextInput as NativeTextInput,
   TextInputProps as NativeTextInputProps,
-  View,
 } from "react-native";
+
+import { APPLICATION_COLORS } from "@/assets/colors";
 
 interface TextInputProps extends NativeTextInputProps {}
 
 export const TextInput = ({ style, ...props }: TextInputProps) => {
   return (
-    <View
+    <NativeTextInput
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -21,23 +20,10 @@ export const TextInput = ({ style, ...props }: TextInputProps) => {
         borderRadius: 30,
         paddingHorizontal: 16,
         height: 48,
-        flex: 1,
+        ...style,
       }}
-    >
-      <Search
-        size={18}
-        color={APPLICATION_COLORS.gray400}
-        style={{ marginRight: 8 }}
-      />
-
-      <NativeTextInput
-        placeholderTextColor={APPLICATION_COLORS.gray400}
-        style={{
-          flex: 1,
-          height: "100%",
-        }}
-        {...props}
-      />
-    </View>
+      placeholderTextColor={APPLICATION_COLORS.gray500}
+      {...props}
+    />
   );
 };

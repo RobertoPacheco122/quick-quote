@@ -3,6 +3,45 @@ import { View, Pressable } from "react-native";
 import { Typography } from "../typography";
 import { APPLICATION_COLORS } from "@/assets/colors";
 
+interface IndividualRadioProps {
+  selected: boolean;
+  onChange: () => void;
+}
+
+export const IndividualRadio = ({
+  selected,
+  onChange,
+}: IndividualRadioProps) => {
+  return (
+    <Pressable onPress={() => onChange?.()}>
+      <View
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 999,
+          borderWidth: 2,
+          borderColor: selected
+            ? APPLICATION_COLORS.purpleBase
+            : APPLICATION_COLORS.gray400,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {selected && (
+          <View
+            style={{
+              width: 10,
+              height: 10,
+              borderRadius: 999,
+              backgroundColor: APPLICATION_COLORS.purpleBase,
+            }}
+          />
+        )}
+      </View>
+    </Pressable>
+  );
+};
+
 interface RadioProps {
   selected: boolean;
 }
