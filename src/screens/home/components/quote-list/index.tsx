@@ -18,8 +18,6 @@ interface QuoteListProps {
 }
 
 export const QuoteList = ({ quotes, onQuotePress }: QuoteListProps) => {
-  console.log(quotes);
-
   return (
     <Container style={{ flex: 1, paddingVertical: 0 }}>
       <FlatList
