@@ -5,23 +5,19 @@ import { StackRoutesList } from "@/routes/stack-routes";
 
 import { Quote } from "@/types/quote";
 import { DEFAULT_FILTERS, Filters } from "@/types/filter";
+import { getAllQuotes } from "@/storage/quotes-storage";
 
 interface UseHomeProps {
   navigation: NativeStackNavigationProp<StackRoutesList, "home">;
 }
 
 export const useHome = ({ navigation }: UseHomeProps) => {
-  const [quotes, setQuotes] = React.useState<Quote[]>([
-    {
-      id: "1",
-      title: "Desenvolvimento de aplicativo de loja online",
-      client: "Soluções Tecnológicas Beta",
-      type: "approved",
-      valueInCents: 100000,
-      createdAt: new Date(),
-    },
-  ]);
+  const [quotes, setQuotes] = React.useState<Quote[]>([]);
   const [filters, setFilters] = React.useState<Filters>(DEFAULT_FILTERS);
+
+  React.useEffect(() => {
+    getAllQuotes().then(setQuotes);
+  }, []);
 
   const onAddNewQuote = React.useCallback(
     () => navigation.navigate("quote"),
@@ -59,12 +55,36 @@ export const useHome = ({ navigation }: UseHomeProps) => {
         break;
       case "mostExpensive":
         result = result.sort((a, b) => {
-          return b.valueInCents - a.valueInCents;
+          const aValueInCents = a.services.reduce(
+            (acc, service) =>
+              acc + service.unityValueInCents * service.quantity,
+            0,
+          );
+
+          const bValueInCents = b.services.reduce(
+            (acc, service) =>
+              acc + service.unityValueInCents * service.quantity,
+            0,
+          );
+
+          return bValueInCents - aValueInCents;
         });
         break;
       case "lessExpensive":
         result = result.sort((a, b) => {
-          return a.valueInCents - b.valueInCents;
+          const aValueInCents = a.services.reduce(
+            (acc, service) =>
+              acc + service.unityValueInCents * service.quantity,
+            0,
+          );
+
+          const bValueInCents = b.services.reduce(
+            (acc, service) =>
+              acc + service.unityValueInCents * service.quantity,
+            0,
+          );
+
+          return aValueInCents - bValueInCents;
         });
         break;
     }

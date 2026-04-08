@@ -46,9 +46,10 @@ import {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { TextArea } from "@/components/ui/text-area";
+import { getQuoteById, saveQuote } from "@/storage/quotes-storage";
 
 const INITIAL_QUOTE: TQuote = {
-  id: "",
+  id: uuidv4(),
   client: "",
   title: "",
   type: "draft",
@@ -69,7 +70,7 @@ export const Quote = ({ navigation, route }: StackRoutesProps<"quote">) => {
   const [quote, setQuote] = React.useState<TQuote>(INITIAL_QUOTE);
   const [serviceForm, setServiceForm] = React.useState(INITIAL_SERVICE_FORM);
 
-  const paramsQuoteId = route.params?.id;
+  const quoteId = route.params?.id;
 
   const bottomSheetRef = React.useRef<BottomSheetModal>(null);
 
@@ -104,6 +105,20 @@ export const Quote = ({ navigation, route }: StackRoutesProps<"quote">) => {
       hasDiscount: quote.discountInPercent > 0,
     };
   }, [quote.services, quote.discountInPercent]);
+
+  console.log("route.params", route.params);
+
+  React.useEffect(() => {
+    if (!quoteId) return;
+
+    console.log("quoteId", quoteId);
+
+    getQuoteById(quoteId).then((quote) => {
+      if (quote) {
+        setQuote(quote);
+      }
+    });
+  }, [quoteId]);
 
   const renderBackdrop = React.useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -162,6 +177,14 @@ export const Quote = ({ navigation, route }: StackRoutesProps<"quote">) => {
     }).format(floatValue);
 
     setServiceForm((prev) => ({ ...prev, unityValue: formattedValue }));
+  };
+
+  const handleSaveQuote = async () => {
+    if (!quote.title || !quote.client || quote.services.length === 0) return;
+
+    await saveQuote(quote);
+
+    navigation.navigate("home");
   };
 
   const handleSaveService = (id?: string) => {
@@ -816,6 +839,7 @@ export const Quote = ({ navigation, route }: StackRoutesProps<"quote">) => {
                   justifyContent: "center",
                   gap: 8,
                 }}
+                onPress={handleSaveQuote}
               >
                 <Check size={20} color="#fff" />
 

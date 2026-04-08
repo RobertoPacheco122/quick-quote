@@ -18,6 +18,8 @@ interface QuoteListProps {
 }
 
 export const QuoteList = ({ quotes, onQuotePress }: QuoteListProps) => {
+  console.log(quotes);
+
   return (
     <Container style={{ flex: 1, paddingVertical: 0 }}>
       <FlatList
@@ -46,15 +48,24 @@ interface QuoteCardProps extends TouchableOpacityProps {
 }
 
 const QuoteCard = ({
-  item: { client, id, title, type, valueInCents },
+  item: { client, id, title, type, services, discountInPercent },
   ...rest
 }: QuoteCardProps) => {
-  const valueInBrl = new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  })
-    .format(valueInCents / 100)
-    .replace("R$", "");
+  const totalServicesValueInCents = services.reduce(
+    (acc, service) => acc + service.unityValueInCents * service.quantity,
+    0,
+  );
+
+  const discountAmountInCents = Math.round(
+    totalServicesValueInCents * (discountInPercent / 100),
+  );
+
+  const totalFinalInCents = totalServicesValueInCents - discountAmountInCents;
+
+  const valueInBrl = (totalFinalInCents / 100)
+    .toFixed(2)
+    .toString()
+    .replace(".", ",");
 
   return (
     <TouchableOpacity {...rest}>
